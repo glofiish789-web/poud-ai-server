@@ -1,0 +1,41 @@
+
+const express = require("express");
+const cors = require("cors");
+const { GoogleGenAI } = require("@google/genai");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
+});
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    const message = req.body.message;
+
+    const result = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: message
+    });
+
+    res.json({ reply: result.text });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      reply: "Ошибка Gemini API. Проверь настройки сервера."
+    });
+  }
+});
+
+app.get("/", (req, res) => {
+  res.send("POUD AI Server is running!");
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("POUD AI запущен на порту " + PORT);
+});
